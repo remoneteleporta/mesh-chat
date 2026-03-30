@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeshChat</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@500;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#090b10;--s1:#0f1118;--s2:#161b26;--b:#222840;--a:#3dff9e;--a2:#1a3d2a;--t:#dce1f0;--m:#566080}
+html,body{height:100%;overflow:hidden;font-family:'Syne',sans-serif;background:var(--bg);color:var(--t)}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 10% 0%,rgba(61,255,158,.05),transparent);pointer-events:none}
+.scr{display:none;flex-direction:column;height:100dvh}
+.scr.on{display:flex}
+
+/* LANDING */
+#sLand{align-items:center;justify-content:center;padding:24px;gap:18px}
+.logo h1{font-size:36px;font-weight:700;letter-spacing:-1px;text-align:center}
+.logo h1 span{color:var(--a)}
+.logo p{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m);letter-spacing:2px;text-align:center;margin-top:4px}
+.pill{display:flex;align-items:center;gap:7px;background:var(--s1);border:1px solid var(--b);border-radius:99px;padding:6px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--m)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 8px var(--a);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--m);text-transform:uppercase;margin-bottom:6px;display:block}
+input,textarea{width:100%;background:var(--s1);border:1.5px solid var(--b);border-radius:10px;color:var(--t);font-family:'Syne',sans-serif;font-size:14px;padding:11px 14px;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(61,255,158,.07)}
+input::placeholder,textarea::placeholder{color:var(--m)}
+.field{width:100%;max-width:340px}
+.row{display:flex;gap:10px;width:100%;max-width:340px}
+.btn{flex:1;padding:13px;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:.15s}
+.btn:active{transform:scale(.97)}
+.pri{background:var(--a);color:#090b10}
+.sec{background:var(--s2);color:var(--t);border:1.5px solid var(--b)}
+.pri:hover{box-shadow:0 0 20px rgba(61,255,158,.25)}
+.steps{width:100%;max-width:340px;background:var(--s1);border:1px solid var(--b);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.step{display:flex;gap:10px;font-size:12px;color:var(--m);line-height:1.5}
+.sn{background:var(--a2);color:var(--a);border-radius:50%;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;margin-top:1px}
+.step b{color:var(--t)}
+
+/* CONNECT */
+#sCon{padding:0}
+.chdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--b);background:var(--s1);flex-shrink:0}
+.bk{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--b);border-radius:9px;cursor:pointer}
+.cbody{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.cbody::-webkit-scrollbar{width:3px}
+.cbody::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px}
+.card{background:var(--s1);border:1.5px solid var(--b);border-radius:12px;padding:16px}
+.card.ac{border-color:var(--a)}
+.ctag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--a);background:var(--a2);border-radius:5px;padding:2px 8px;letter-spacing:1px;display:inline-block;margin-bottom:8px}
+.card h3{font-size:13px;font-weight:700;margin-bottom:5px}
+.card p{font-size:12px;color:var(--m);line-height:1.5;margin-bottom:10px}
+.codebox{background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6bcbff;word-break:break-all;line-height:1.6;max-height:90px;overflow-y:auto;user-select:all}
+.cacts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.bs{padding:8px 13px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:.15s}
+.bs:active{transform:scale(.96)}
+.bcp{background:var(--s2);color:var(--t);border:1px solid var(--b)}
+.bcp:hover{border-color:var(--a);color:var(--a)}
+.bgo{background:var(--a);color:#090b10}
+textarea.pa{min-height:80px;resize:none;font-family:'IBM Plex Mono',monospace;font-size:10px;word-break:break-all;line-height:1.6}
+.wait{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--m)}
+.spin{width:14px;height:14px;border:2px solid var(--b);border-top-color:var(--a);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.banner{display:flex;align-items:center;gap:8px;background:var(--a2);border:1px solid var(--a);border-radius:9px;padding:11px 14px;font-size:13px;font-weight:700;color:var(--a)}
+
+/* HOST QUEUE — multiple pending connections */
+.queue{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.qitem{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:12px}
+.qitem h4{font-size:12px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.qtag{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--m);background:var(--bg);border-radius:4px;padding:2px 6px}
+.qtag.live{color:var(--a);background:var(--a2)}
+
+/* CHAT */
+#sChat{flex-direction:column}
+.hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--b);background:var(--s1);flex-shrink:0}
+.hinfo{flex:1;min-width:0}
+.hname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmeta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m);display:flex;align-items:center;gap:5px;margin-top:2px}
+.odot{width:5px;height:5px;border-radius:50%;background:var(--a);box-shadow:0 0 5px var(--a)}
+.addbtn{display:flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--m);font-size:12px;font-family:'Syne',sans-serif;white-space:nowrap;transition:.15s}
+.addbtn:hover{color:var(--t);border-color:var(--b)}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:3px}
+.msgs::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px}
+.mg{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.mg.me{align-items:flex-end}.mg.them{align-items:flex-start}.mg.sys{align-items:center}
+.mwho{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m);padding:0 4px;margin-bottom:2px}
+.mb{max-width:75%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.93) translateY(4px)}}
+.mg.me .mb{background:var(--a);color:#090b10;border-bottom-right-radius:3px;font-weight:600}
+.mg.them .mb{background:var(--s2);border:1px solid var(--b);border-bottom-left-radius:3px}
+.mt{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m);padding:0 4px}
+.mg.me .mt{text-align:right}
+.sysmsg{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m);background:var(--s1);border:1px solid var(--b);border-radius:99px;padding:4px 12px}
+.inarea{padding:11px 14px;border-top:1px solid var(--b);background:var(--s1);display:flex;gap:9px;align-items:flex-end;flex-shrink:0}
+.minp{flex:1;background:var(--s2);border:1.5px solid var(--b);border-radius:10px;color:var(--t);font-family:'Syne',sans-serif;font-size:13px;padding:10px 13px;outline:none;resize:none;max-height:110px;min-height:42px;line-height:1.5;transition:.2s}
+.minp:focus{border-color:var(--a)}
+.minp::placeholder{color:var(--m)}
+.sbtn{width:42px;height:42px;border-radius:10px;background:var(--a);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#090b10;transition:.15s}
+.sbtn:hover{box-shadow:0 0 18px rgba(61,255,158,.3)}
+.sbtn:active{transform:scale(.93)}
+.sbtn:disabled{opacity:.3;cursor:default;box-shadow:none}
+
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.modal{background:var(--s1);border:1px solid var(--b);border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:20px;display:flex;flex-direction:column;gap:14px;max-height:85dvh;overflow-y:auto;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}}
+.mhdr{display:flex;align-items:center;justify-content:space-between}
+.mhdr h3{font-size:15px;font-weight:700}
+.xcl{width:30px;height:30px;background:var(--s2);border:1px solid var(--b);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--m)}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--s2);border:1px solid var(--b);border-radius:99px;padding:7px 16px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--t);opacity:0;transition:.25s;z-index:200;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="sLand" class="scr on">
+  <div class="logo"><h1>Mesh<span>Chat</span></h1><p>ZERO SERVER · HUB & SPOKE P2P</p></div>
+  <div class="pill"><span class="dot"></span>Unlimited friends · One handshake each</div>
+  <div class="field"><label>Your name</label><input id="iName" type="text" placeholder="e.g. Arjun" maxlength="20" autocomplete="off"/></div>
+  <div class="row">
+    <button class="btn pri" onclick="goCreate()">Host Space</button>
+    <button class="btn sec" onclick="goJoin()">Join Space</button>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="sn">H</div><div><b>Host</b> creates space. For each friend: generate Offer → send via WhatsApp → paste their Answer.</div></div>
+    <div class="step"><div class="sn">G</div><div><b>Guest</b> pastes Host's Offer → gets Answer Code → sends back → instantly in the group.</div></div>
+    <div class="step"><div class="sn">∞</div><div>Host can add <b>unlimited friends</b> one by one. All messages relay through Host to everyone.</div></div>
+  </div>
+</div>
+
+<!-- CONNECT -->
+<div id="sCon" class="scr">
+  <div class="chdr">
+    <div class="bk" onclick="show('sLand')">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </div>
+    <div>
+      <div style="font-size:15px;font-weight:700" id="conTitle">Connect</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m)" id="conSub">SDP HANDSHAKE</div>
+    </div>
+  </div>
+  <div class="cbody" id="conBody"></div>
+</div>
+
+<!-- CHAT -->
+<div id="sChat" class="scr">
+  <div class="hdr">
+    <div class="hinfo">
+      <div class="hname" id="chatName">Space</div>
+      <div class="hmeta"><span class="odot"></span><span id="chatPeers">0 online</span><span>· P2P</span></div>
+    </div>
+    <div class="addbtn" id="addFriendBtn" onclick="openAdd()">
+      <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Add
+    </div>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="inarea">
+    <textarea class="minp" id="mIn" placeholder="Message…" rows="1" onkeydown="onKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="sbtn" id="sBtn" onclick="sendMsg()" disabled>
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ADD FRIEND MODAL (host only) -->
+<div class="ov" id="addOv" onclick="ovClick(event)">
+  <div class="modal">
+    <div class="mhdr">
+      <h3>Add Friend to Space</h3>
+      <div class="xcl" onclick="closeAdd()">✕</div>
+    </div>
+    <div id="addBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let myName = '', spaceName = '', isHost = false;
+// peers: { [pid]: { pc, dc, name, connected } }
+let peers = {};
+
+const ICE = { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' }
+]};
+
+// ─────────────────────────────────────────
+// SCREENS
+// ─────────────────────────────────────────
+const show = id => {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+};
+
+function getName() {
+  myName = document.getElementById('iName').value.trim();
+  if (!myName) { toast('Enter your name first'); return false; }
+  return true;
+}
+
+// ─────────────────────────────────────────
+// HOST FLOW
+// ─────────────────────────────────────────
+function goCreate() {
+  if (!getName()) return;
+  isHost = true;
+  spaceName = myName + "'s Space";
+  document.getElementById('conTitle').textContent = 'Host Space';
+  document.getElementById('conSub').textContent = 'ADD FRIENDS ONE BY ONE';
+  show('sCon');
+  renderHostPanel();
+}
+
+function renderHostPanel() {
+  document.getElementById('conBody').innerHTML = `
+    <div class="card ac">
+      <div class="ctag">HOST</div>
+      <h3>Your Space is Ready</h3>
+      <p>Add friends one at a time. Each needs a quick 2-step handshake. You can chat while adding more.</p>
+      <button class="bs bgo" style="width:100%" onclick="hostStartAdd(this)">+ Generate Offer for Friend</button>
+    </div>
+    <div class="queue" id="hostQueue"></div>`;
+}
+
+async function hostStartAdd(btn) {
+  btn.disabled = true; btn.textContent = 'Generating…';
+  const pid = 'p' + Date.now();
+  const pc = new RTCPeerConnection(ICE);
+  peers[pid] = { pc, dc: null, name: '?', connected: false };
+  setupPC(pc, pid);
+  const dc = pc.createDataChannel('chat');
+  setupDC(dc, pid);
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await waitICE(pc);
+  const code = encode({ sdp: pc.localDescription, pid, sn: spaceName });
+
+  btn.disabled = false; btn.textContent = '+ Generate Offer for Friend';
+
+  const q = document.getElementById('hostQueue');
+  const el = document.createElement('div');
+  el.className = 'qitem'; el.id = 'q_' + pid;
+  el.innerHTML = `
+    <h4>Pending Friend <span class="qtag" id="qt_${pid}">WAITING</span></h4>
+    <p style="font-size:11px;color:var(--m);margin-bottom:8px">Send this Offer Code via WhatsApp/SMS, then paste their Answer below.</p>
+    <div class="codebox" id="qc_${pid}">${code}</div>
+    <div class="cacts">
+      <button class="bs bcp" onclick="copy('qc_${pid}')">📋 Copy Offer</button>
+    </div>
+    <div style="margin-top:10px">
+      <label>Their Answer Code</label>
+      <textarea class="pa" id="qa_${pid}" placeholder="Paste Answer Code…" style="margin-top:6px"></textarea>
+      <div class="cacts" style="margin-top:8px">
+        <button class="bs bgo" onclick="hostApply('${pid}')">Connect →</button>
+      </div>
+    </div>`;
+  q.appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth' });
+}
+
+async function hostApply(pid) {
+  const raw = document.getElementById('qa_' + pid)?.value.trim();
+  if (!raw) { toast('Paste the Answer Code'); return; }
+  try {
+    const { sdp, name } = decode(raw);
+    peers[pid].name = name;
+    await peers[pid].pc.setRemoteDescription(new RTCSessionDescription(sdp));
+    const tag = document.getElementById('qt_' + pid);
+    if (tag) { tag.textContent = 'CONNECTING…'; tag.className = 'qtag live'; }
+  } catch { toast('Invalid code, try again'); }
+}
+
+// ─────────────────────────────────────────
+// GUEST FLOW — only one handshake ever
+// ─────────────────────────────────────────
+function goJoin() {
+  if (!getName()) return;
+  isHost = false;
+  document.getElementById('conTitle').textContent = 'Join Space';
+  document.getElementById('conSub').textContent = 'PASTE HOST OFFER';
+  show('sCon');
+  document.getElementById('conBody').innerHTML = `
+    <div class="card ac">
+      <div class="ctag">STEP 1</div>
+      <h3>Paste Host's Offer Code</h3>
+      <p>The host generates this for you. Paste it here to join their space.</p>
+      <textarea class="pa" id="gOffer" placeholder="Paste Offer Code here…"></textarea>
+      <div class="cacts" style="margin-top:10px">
+        <button class="bs bgo" onclick="guestAnswer()">Generate Answer →</button>
+      </div>
+    </div>`;
+}
+
+async function guestAnswer() {
+  const raw = document.getElementById('gOffer').value.trim();
+  if (!raw) { toast('Paste the Offer Code'); return; }
+  try {
+    const { sdp, pid, sn } = decode(raw);
+    spaceName = sn;
+    const pc = new RTCPeerConnection(ICE);
+    peers[pid] = { pc, dc: null, name: '?', connected: false };
+    setupPC(pc, pid);
+    pc.ondatachannel = e => setupDC(e.channel, pid);
+
+    await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await waitICE(pc);
+    const code = encode({ sdp: pc.localDescription, name: myName });
+
+    document.getElementById('conBody').innerHTML = `
+      <div class="card">
+        <div class="ctag">STEP 1 ✓</div>
+        <h3>Your Answer Code</h3>
+        <p>Send this back to the host via WhatsApp/SMS. You'll connect automatically once they paste it.</p>
+        <div class="codebox" id="gAns">${code}</div>
+        <div class="cacts"><button class="bs bcp" onclick="copy('gAns')">📋 Copy Answer</button></div>
+      </div>
+      <div class="card ac">
+        <div class="ctag">STEP 2</div>
+        <div class="wait"><div class="spin"></div>Waiting for host to paste your Answer…</div>
+      </div>`;
+  } catch (e) { toast('Invalid Offer Code'); console.error(e); }
+}
+
+// ─────────────────────────────────────────
+// WEBRTC CORE
+// ─────────────────────────────────────────
+function waitICE(pc) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') { res(); return; }
+    pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') res(); };
+    setTimeout(res, 4000);
+  });
+}
+
+function setupPC(pc, pid) {
+  pc.onconnectionstatechange = () => {
+    const s = pc.connectionState;
+    if (s === 'connected') onPeerConnected(pid);
+    if (s === 'disconnected' || s === 'failed' || s === 'closed') onPeerLeft(pid);
+  };
+}
+
+function setupDC(dc, pid) {
+  peers[pid].dc = dc;
+  dc.onopen = () => {
+    // Tell peer our name and role
+    dc.send(JSON.stringify({ t: 'hi', name: myName, host: isHost }));
+    onPeerConnected(pid);
+  };
+  dc.onmessage = e => handleMsg(e.data, pid);
+  dc.onclose = () => onPeerLeft(pid);
+}
+
+function handleMsg(raw, fromPid) {
+  try {
+    const d = JSON.parse(raw);
+
+    if (d.t === 'hi') {
+      // A peer introduced themselves
+      peers[fromPid].name = d.name;
+      peers[fromPid].connected = true;
+      updateCount();
+      sysMsg(d.name + ' joined');
+      // If I'm host, tell this new peer about existing members
+      const memberList = Object.entries(peers)
+        .filter(([pid, p]) => pid !== fromPid && p.connected)
+        .map(([, p]) => p.name);
+      if (isHost && memberList.length > 0) {
+        send(fromPid, { t: 'members', list: memberList });
+      }
+      // Mark host queue item done
+      const tag = document.getElementById('qt_' + fromPid);
+      if (tag) { tag.textContent = 'CONNECTED'; tag.className = 'qtag live'; }
+      return;
+    }
+
+    if (d.t === 'members') {
+      // Guest gets list of who's already in the space
+      d.list.forEach(name => sysMsg(name + ' is here'));
+      return;
+    }
+
+    if (d.t === 'msg') {
+      appendMsg(d.name, d.text, d.ts);
+      // If I'm the host, relay to everyone else
+      if (isHost) relay(fromPid, raw);
+      return;
+    }
+
+    if (d.t === 'bye') {
+      onPeerLeft(fromPid);
+      return;
+    }
+
+    // Guest asks host to generate an offer for their friend
+    if (d.t === 'invite_req') {
+      if (isHost) hostGenInvite(fromPid, d.reqId);
+      return;
+    }
+
+    // Host sends back the generated offer for guest to forward
+    if (d.t === 'invite_offer') {
+      showGuestInviteOffer(d.reqId, d.pid, d.code);
+      return;
+    }
+
+    // Guest forwards friend's answer back to host
+    if (d.t === 'invite_answer') {
+      if (isHost) hostApplyInviteAnswer(d.pid, d.answer);
+      return;
+    }
+  } catch {}
+}
+
+// Host generates offer on behalf of a guest, sends it back
+async function hostGenInvite(requesterPid, reqId) {
+  const pid = 'p' + Date.now();
+  const pc = new RTCPeerConnection(ICE);
+  peers[pid] = { pc, dc: null, name: '?', connected: false };
+  setupPC(pc, pid);
+  const dc = pc.createDataChannel('chat');
+  setupDC(dc, pid);
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await waitICE(pc);
+  const code = encode({ sdp: pc.localDescription, pid, sn: spaceName });
+  send(requesterPid, { t: 'invite_offer', reqId, pid, code });
+}
+
+// Host applies the answer that came back via a guest
+async function hostApplyInviteAnswer(pid, answerCode) {
+  try {
+    const { sdp, name } = decode(answerCode);
+    if (!peers[pid]) return;
+    peers[pid].name = name;
+    await peers[pid].pc.setRemoteDescription(new RTCSessionDescription(sdp));
+  } catch { console.error('Failed to apply proxied answer'); }
+}
+
+// Host relays a message to all peers except sender
+function relay(exceptPid, raw) {
+  Object.entries(peers).forEach(([pid, p]) => {
+    if (pid !== exceptPid && p.dc?.readyState === 'open') p.dc.send(raw);
+  });
+}
+
+function send(pid, data) {
+  const p = peers[pid];
+  if (p?.dc?.readyState === 'open') p.dc.send(JSON.stringify(data));
+}
+
+function broadcast(data) {
+  const raw = JSON.stringify(data);
+  Object.values(peers).forEach(p => {
+    if (p.dc?.readyState === 'open') p.dc.send(raw);
+  });
+}
+
+function onPeerConnected(pid) {
+  peers[pid].connected = true;
+  updateCount();
+  enterChat();
+}
+
+function onPeerLeft(pid) {
+  const name = peers[pid]?.name || 'Someone';
+  delete peers[pid];
+  updateCount();
+  sysMsg(name + ' left');
+}
+
+function updateCount() {
+  const n = Object.values(peers).filter(p => p.connected).length;
+  document.getElementById('chatPeers').textContent = n + (n === 1 ? ' online' : ' online');
+}
+
+// ─────────────────────────────────────────
+// CHAT UI
+// ─────────────────────────────────────────
+let inChat = false;
+function enterChat() {
+  document.getElementById('chatName').textContent = spaceName;
+  document.getElementById('sBtn').disabled = false;
+
+  if (!inChat) {
+    inChat = true;
+    show('sChat');
+    sysMsg('Connected · messages relay through host');
+  }
+}
+
+function sendMsg() {
+  const inp = document.getElementById('mIn');
+  const text = inp.value.trim();
+  if (!text) return;
+  const ts = now();
+  const data = { t: 'msg', name: myName, text, ts };
+  broadcast(data);             // send to all my direct peers
+  appendMsg(myName, text, ts, true); // show locally
+  inp.value = ''; inp.style.height = '';
+}
+
+function onKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+
+function appendMsg(name, text, ts, self = false) {
+  const m = document.getElementById('msgs');
+  const g = document.createElement('div');
+  const isSelf = self || name === myName;
+  g.className = 'mg ' + (isSelf ? 'me' : 'them');
+  if (!isSelf) g.innerHTML = `<div class="mwho">${esc(name)}</div>`;
+  g.innerHTML += `<div class="mb">${esc(text)}</div><div class="mt">${ts}</div>`;
+  m.appendChild(g); m.scrollTop = m.scrollHeight;
+}
+
+function sysMsg(t) {
+  const m = document.getElementById('msgs');
+  const g = document.createElement('div');
+  g.className = 'mg sys';
+  g.innerHTML = `<div class="sysmsg">${esc(t)}</div>`;
+  m.appendChild(g); m.scrollTop = m.scrollHeight;
+}
+
+function autoResize(el) { el.style.height = ''; el.style.height = Math.min(el.scrollHeight, 110) + 'px'; }
+
+// ─────────────────────────────────────────
+// ADD FRIEND MODAL (all users)
+// ─────────────────────────────────────────
+function openAdd() {
+  document.getElementById('addOv').classList.add('on');
+  const body = document.getElementById('addBody');
+  if (isHost) {
+    renderAddModal();
+  } else {
+    // Guest: ask host to generate offer on their behalf
+    body.innerHTML = `<p style="font-size:12px;color:var(--m);margin-bottom:12px">Ask the host to generate an Offer for your friend. The Offer will appear here automatically.</p>
+      <button class="bs bgo" style="width:100%" id="reqBtn" onclick="guestRequestInvite()">Request Invite Code from Host</button>
+      <div id="guestInviteArea" style="margin-top:14px"></div>`;
+  }
+}
+
+// Guest sends invite request to host, waits for offer
+let pendingReqId = null;
+function guestRequestInvite() {
+  const reqId = 'r' + Date.now();
+  pendingReqId = reqId;
+  document.getElementById('reqBtn').disabled = true;
+  document.getElementById('reqBtn').textContent = 'Waiting for host…';
+  document.getElementById('guestInviteArea').innerHTML = `<div class="wait"><div class="spin"></div>Host is generating your Offer Code…</div>`;
+  // Send request to host (first connected peer who is host)
+  const hostPid = Object.keys(peers)[0];
+  if (hostPid) send(hostPid, { t: 'invite_req', reqId });
+  else { toast('Not connected to host'); }
+}
+
+// Host sent back offer — show it to guest so they can forward to friend
+function showGuestInviteOffer(reqId, pid, code) {
+  if (reqId !== pendingReqId) return;
+  document.getElementById('guestInviteArea').innerHTML = `
+    <div class="card" style="margin-bottom:12px">
+      <div class="ctag">OFFER CODE</div>
+      <p style="font-size:12px;color:var(--m);margin-bottom:8px">Forward this to your friend via WhatsApp/SMS.</p>
+      <div class="codebox" id="gioc">${code}</div>
+      <div class="cacts"><button class="bs bcp" onclick="copy('gioc')">📋 Copy Offer</button></div>
+    </div>
+    <label>Their Answer Code</label>
+    <textarea class="pa" id="giAns" placeholder="Paste their Answer Code…" style="margin-top:6px"></textarea>
+    <div class="cacts" style="margin-top:8px">
+      <button class="bs bgo" onclick="guestForwardAnswer('${pid}')">Send to Host →</button>
+    </div>
+    <div id="giStatus" style="margin-top:10px"></div>`;
+}
+
+// Guest pastes friend's answer and forwards it to host
+function guestForwardAnswer(pid) {
+  const raw = document.getElementById('giAns')?.value.trim();
+  if (!raw) { toast('Paste the Answer Code'); return; }
+  const hostPid = Object.keys(peers)[0];
+  if (hostPid) {
+    send(hostPid, { t: 'invite_answer', pid, answer: raw });
+    document.getElementById('giStatus').innerHTML = `<div class="banner"><div class="spin"></div>Connecting your friend through host…</div>`;
+  }
+}
+
+async function renderAddModal() {
+  const body = document.getElementById('addBody');
+  body.innerHTML = `<div class="wait"><div class="spin"></div>Generating Offer Code…</div>`;
+
+  const pid = 'p' + Date.now();
+  const pc = new RTCPeerConnection(ICE);
+  peers[pid] = { pc, dc: null, name: '?', connected: false };
+  setupPC(pc, pid);
+  const dc = pc.createDataChannel('chat');
+  setupDC(dc, pid);
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await waitICE(pc);
+  const code = encode({ sdp: pc.localDescription, pid, sn: spaceName });
+
+  body.innerHTML = `
+    <p style="font-size:12px;color:var(--m);margin-bottom:12px">Send Offer to your friend, wait for their Answer, paste it below.</p>
+    <div class="card" style="margin-bottom:12px">
+      <div class="ctag">OFFER CODE</div>
+      <div class="codebox" id="maoc">${code}</div>
+      <div class="cacts"><button class="bs bcp" onclick="copy('maoc')">📋 Copy Offer</button></div>
+    </div>
+    <label>Their Answer Code</label>
+    <textarea class="pa" id="maAns" placeholder="Paste Answer Code…" style="margin-top:6px"></textarea>
+    <div class="cacts" style="margin-top:8px">
+      <button class="bs bgo" onclick="modalApply('${pid}')">Connect →</button>
+    </div>
+    <div id="maStatus" style="margin-top:10px"></div>`;
+}
+
+async function modalApply(pid) {
+  const raw = document.getElementById('maAns')?.value.trim();
+  if (!raw) { toast('Paste the Answer Code'); return; }
+  try {
+    const { sdp, name } = decode(raw);
+    peers[pid].name = name;
+    await peers[pid].pc.setRemoteDescription(new RTCSessionDescription(sdp));
+    document.getElementById('maStatus').innerHTML = `<div class="banner"><div class="spin"></div>Connecting to ${esc(name)}…</div>`;
+  } catch { toast('Invalid code'); }
+}
+
+function closeAdd() { document.getElementById('addOv').classList.remove('on'); }
+function ovClick(e) { if (e.target === document.getElementById('addOv')) closeAdd(); }
+
+// ─────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────
+const encode = d => btoa(JSON.stringify(d));
+const decode = s => JSON.parse(atob(s));
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function copy(id) {
+  const t = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(() => toast('Copied!')).catch(() => {
+    const a = document.createElement('textarea');
+    a.value = t; document.body.appendChild(a); a.select();
+    document.execCommand('copy'); document.body.removeChild(a); toast('Copied!');
+  });
+}
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2500);
+}
+</script>
+</body>
+</html>
